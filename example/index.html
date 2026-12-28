@@ -1,0 +1,24 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Poznań map</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#9db8d6;font:14px/1.4 system-ui,sans-serif}#ui{position:fixed;left:12px;top:12px;padding:10px 12px;border-radius:8px;background:rgba(20,24,30,.82);color:#fff}#ui select{font:inherit;margin-top:6px;width:100%}#c{position:fixed;right:12px;bottom:8px;color:#fff;font-size:12px;text-shadow:0 1px 2px #000}</style>
+<div id="ui"><div>WASD — рух, Shift — швидше, миша — огляд, Q/E — вниз/вгору</div><select id="to"></select><div id="s"></div></div><div id="c">© OpenStreetMap contributors · ZGiKM GEOPOZ · GUGiK</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { PoznanMap } from '../poznan-map.js';
+const q = new URLSearchParams(location.search), R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; document.body.append(R.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .3, 9000), sky = new THREE.Color('#a9c3df'); scene.background = sky; scene.fog = new THREE.Fog(sky, 350, 1500);
+const sun = new THREE.DirectionalLight('#fff1dc', 3.4); sun.position.set(-.55, .75, .6); scene.add(sun, new THREE.HemisphereLight('#cfe0f5', '#7d7a6c', 1.7));
+const size = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+const city = await new PoznanMap('../', { base: +(q.get('base') ?? 800), detail: +(q.get('detail') ?? 260) }).init(); scene.add(city);
+const places = await (await fetch('../places.json')).json(), to = document.getElementById('to'); places.forEach((p, i) => to.add(new Option(p.name, i)));
+let yaw = 0, pitch = -.03, up = +(q.get('up') ?? 1.7), ground = 80; const key = {};
+const go = p => { cam.position.set(p.x, p.y + up, p.z); ground = p.y; yaw = -p.heading * Math.PI / 180; }; to.onchange = () => { go(places[to.value]); to.blur(); }; go(places[+(q.get('place') ?? 0)]); to.value = q.get('place') ?? 0; if (q.has('pitch')) pitch = +q.get('pitch');
+addEventListener('keydown', e => key[e.code] = 1); addEventListener('keyup', e => key[e.code] = 0); R.domElement.onpointerdown = e => R.domElement.setPointerCapture(e.pointerId); R.domElement.onpointermove = e => { if (e.buttons) { yaw -= e.movementX * .004; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * .004)); } };
+let t0 = performance.now(), n = 0, ms = 0; const s = document.getElementById('s'), v = new THREE.Vector3();
+R.setAnimationLoop(t => {
+  const dt = Math.min(.1, (t - t0) / 1000); ms += t - t0; t0 = t; cam.rotation.set(pitch, yaw, 0, 'YXZ'); const k = (key.ShiftLeft ? 60 : 14) * dt;
+  v.set((key.KeyD || 0) - (key.KeyA || 0), 0, (key.KeyS || 0) - (key.KeyW || 0)); if (v.lengthSq()) cam.position.add(v.normalize().multiplyScalar(k).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw)); up = Math.max(1, up + ((key.KeyE || 0) - (key.KeyQ || 0)) * k);
+  if (n % 6 === 0) ground = city.heightAt(cam.position.x, cam.position.z) ?? ground; cam.position.y += (ground + up - cam.position.y) * Math.min(1, dt * 10); city.update(cam.position); R.render(scene, cam);
+  if (++n % 30 === 0) { s.textContent = `${Math.round(30000 / ms)} к/с · ${(R.info.render.triangles / 1e6).toFixed(1)} млн трикутників · ${R.info.render.calls} викликів${city.ready ? '' : ' · вантажу…'}`; ms = 0; }
+});
+window.demo = { city, cam, R, scene };
+</script></html>

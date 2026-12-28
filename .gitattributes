@@ -1,0 +1,4 @@
+*.glb binary -delta
+*.jpg binary -delta
+*.png binary -delta
+*.json text eol=lf -diff
