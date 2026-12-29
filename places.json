@@ -26,5 +26,7 @@
 {"name": "Голенцін", "pl": "Golęcin", "x": -2804.06, "y": 78.38, "z": -2143.86, "heading": 294.0},
 {"name": "Форт VII", "pl": "Fort VII", "x": -4233.75, "y": 90.48, "z": -1072.91, "heading": 200.2},
 {"name": "Аеропорт Лавіца", "pl": "Port lotniczy Poznań-Ławica", "x": -7112.98, "y": 88.2, "z": -893.27, "heading": 274.7},
-{"name": "Гоночний трек", "pl": "Tor Poznań", "x": -8594.03, "y": 88.43, "z": -1621.65, "heading": 94.1}
+{"name": "Гоночний трек", "pl": "Tor Poznań", "x": -8594.03, "y": 88.43, "z": -1621.65, "heading": 94.1},
+{"name": "Стадіон", "pl": "Stadion Miejski", "x": -4918.54, "y": 83.01, "z": 1069.37, "heading": 10.1},
+{"name": "King Cross Marcelin", "pl": "King Cross Marcelin", "x": -4686.92, "y": 88.54, "z": -498.32, "heading": 198.3}
 ]
